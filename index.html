@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Quiz Generator - Generate gorgeous custom interactive quizzes using the Gemini API.">
+    <title>AI Quiz Generator — Synthesize Custom Learning Cards</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Particle Canvas for Triumph Score Explosions -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- App Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">
+                <!-- Glowing Brain SVG icon -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-3.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2Z"/>
+                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-3.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2Z"/>
+                </svg>
+            </div>
+            <span class="logo-text">MindForge</span>
+        </div>
+
+        <div class="header-controls">
+            <!-- API Key Status Indicator -->
+            <div class="key-status-indicator" id="key-indicator">
+                <span class="status-dot inactive" id="indicator-dot"></span>
+                <span id="indicator-text">API Disconnected</span>
+            </div>
+
+            <!-- Sound Toggle Button -->
+            <button class="btn-icon-only sound-toggle-btn" id="sound-toggle" title="Toggle SFX">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path class="unmuted-line" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path class="unmuted-line" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    <!-- Mute Line diagonal -->
+                    <line class="muted-line" x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2"></line>
+                    <line class="muted-line" x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2"></line>
+                </svg>
+            </button>
+
+            <!-- Theme Toggle Button -->
+            <button class="btn-icon-only" id="theme-toggle" title="Toggle Light/Dark Theme">
+                <!-- Sun Icon -->
+                <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <!-- Moon Icon -->
+                <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+
+            <!-- History Toggle Button -->
+            <button class="btn-icon-only" id="history-toggle" title="View Quiz Library" style="display: none;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8v4l3 3"></path>
+                    <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container Layout -->
+    <main>
+        
+        <!-- ==========================================
+             VIEW 1: API GATE ENTRY
+             ========================================== -->
+        <div class="glass-container view active" id="api-gate-view">
+            <div class="gate-header">
+                <span class="gate-badge">Powered by Gemini AI</span>
+                <h1 class="gate-title">Ignite Your Curiosity</h1>
+                <p class="gate-desc">Welcome to MindForge, a premium generative quiz engine. To connect to Google's intelligent networks, please supply a Gemini API Key. Your key is stored securely inside your local browser storage.</p>
+            </div>
+
+            <div class="input-group">
+                <label for="gemini-key" class="input-label">Gemini API Key</label>
+                <div class="key-input-wrapper">
+                    <input type="password" id="gemini-key" class="text-input" placeholder="AIzaSy..." autocomplete="off">
+                    <button class="btn btn-primary" id="btn-connect">Connect</button>
+                </div>
+                <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+                    Don't have an API key? Get one for free at the 
+                    <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="key-helper-link">Google AI Studio</a>.
+                </div>
+            </div>
+
+            <!-- Error Notification Banner -->
+            <div class="error-toast" id="api-error-toast">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span id="api-error-message">Invalid key or authentication error. Please try again.</span>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 2: GENERATION CONFIGURATOR DASHBOARD
+             ========================================== -->
+        <div class="glass-container view" id="dashboard-view">
+            <div class="dashboard-title-area">
+                <h2>Configure Your AI Forge</h2>
+                <p>Define your learning parameters, and let Gemini synthesize a personalized quiz.</p>
+            </div>
+
+            <div class="config-form-grid">
+                <!-- Topic Input -->
+                <div class="input-group">
+                    <label for="quiz-topic" class="input-label">Quiz Topic or Field</label>
+                    <input type="text" id="quiz-topic" class="text-input" placeholder="e.g., Quantum Physics, Web Accessibility, Greek Mythology, JavaScript Arrays..." value="JavaScript Advanced Concepts">
+                </div>
+
+                <!-- 2 Column Options Layout -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 0.5rem;">
+                    <!-- Question count selection -->
+                    <div class="input-group">
+                        <label for="quiz-count" class="input-label">Number of Cards</label>
+                        <div class="select-wrapper">
+                            <select id="quiz-count" class="select-input">
+                                <option value="5" selected>5 Questions</option>
+                                <option value="10">10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="20">20 Questions</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tone selection -->
+                    <div class="input-group">
+                        <label for="quiz-tone" class="input-label">AI Host Persona</label>
+                        <div class="select-wrapper">
+                            <select id="quiz-tone" class="select-input">
+                                <option value="fun" selected>Fun & Casual</option>
+                                <option value="academic">Academic & Rigorous</option>
+                                <option value="speedrun">Speed Run Challenge</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gemini Model & Timer Limit selection -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 0.5rem;">
+                    <div class="input-group">
+                        <label for="quiz-model" class="input-label">Gemini Intelligence Model</label>
+                        <div class="select-wrapper">
+                            <select id="quiz-model" class="select-input">
+                                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Default & Ultra-Fast)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                <option value="gemini-1.5-flash">Gemini 1.5 Flash (Legacy)</option>
+                                <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep Reasoning)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="quiz-time-limit" class="input-label">Quiz Time Limit</label>
+                        <div class="select-wrapper">
+                            <select id="quiz-time-limit" class="select-input">
+                                <option value="0" selected>No Limit (Untimed)</option>
+                                <option value="30">30 Seconds</option>
+                                <option value="60">1 Minute</option>
+                                <option value="120">2 Minutes</option>
+                                <option value="300">5 Minutes</option>
+                                <option value="600">10 Minutes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Difficulty selection via customized pill grid -->
+                <div class="input-group">
+                    <span class="input-label">Difficulty Spectrum</span>
+                    <div class="pill-grid">
+                        <label class="pill-option">
+                            <input type="radio" name="difficulty" value="Easy">
+                            <div class="pill-card">Easy</div>
+                        </label>
+                        <label class="pill-option">
+                            <input type="radio" name="difficulty" value="Medium" checked>
+                            <div class="pill-card">Medium</div>
+                        </label>
+                        <label class="pill-option">
+                            <input type="radio" name="difficulty" value="Hard">
+                            <div class="pill-card">Hard</div>
+                        </label>
+                        <label class="pill-option">
+                            <input type="radio" name="difficulty" value="Expert">
+                            <div class="pill-card">Expert</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-secondary" id="btn-view-keys">Change API Key</button>
+                    <button class="btn btn-accent" id="btn-generate">
+                        <span>Synthesize Quiz</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 3: SYNTHESIZING GENERATION LOADER
+             ========================================== -->
+        <div class="glass-container view" id="loading-view">
+            <div class="loader-view">
+                <div class="spinning-orb-container">
+                    <div class="orb-ring"></div>
+                    <div class="orb-ring"></div>
+                    <div class="orb-ring"></div>
+                    <div class="orb-core"></div>
+                </div>
+                <h3 class="loading-title">Synthesizing intelligence...</h3>
+                <div class="loading-quote-container">
+                    <p class="loading-quote" id="loading-quote">"The mind is not a vessel to be filled, but a fire to be kindled." — Plutarch</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 4: INTERACTIVE CARD PLAYER
+             ========================================== -->
+        <div class="glass-container view" id="quiz-view">
+            <div class="quiz-header">
+                <div class="question-counter" id="quiz-counter-text">Question 1 of 5</div>
+                <div class="quiz-timer" id="quiz-timer-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="quiz-time-counter">00:00</span>
+                </div>
+            </div>
+
+            <!-- Glowing linear progress line -->
+            <div class="quiz-progress-wrapper">
+                <div class="quiz-progress-bar" id="quiz-progressbar"></div>
+            </div>
+
+            <!-- Question card content -->
+            <div class="question-text" id="quiz-question-body">What is the primary execution model of the Javascript engine's Event Loop system?</div>
+
+            <!-- Multiple choice lists -->
+            <div class="options-container" id="quiz-options-list">
+                <!-- Rendered dynamically -->
+                <button class="option-button">
+                    <span class="option-letter">A</span>
+                    <span class="option-text-wrapper">Parallel multi-threaded execution channels</span>
+                </button>
+                <button class="option-button">
+                    <span class="option-letter">B</span>
+                    <span class="option-text-wrapper">Single-threaded non-blocking event-driven loop</span>
+                </button>
+            </div>
+
+            <!-- Animated sliding detailed explanation drawer -->
+            <div class="explanation-drawer" id="explanation-box">
+                <div class="explanation-title" id="explanation-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span id="explanation-header-text">Correct Insight</span>
+                </div>
+                <p class="explanation-body" id="explanation-body-text">JavaScript is single-threaded, and its event loop manages execution contexts using a callback queue. This enables highly concurrent, non-blocking Operations.</p>
+            </div>
+
+            <!-- Controller Footer -->
+            <div class="quiz-footer">
+                <button class="btn btn-secondary" id="btn-quit-quiz">Quit Quiz</button>
+                <button class="btn btn-primary" id="btn-next-question" disabled>
+                    <span>Next Card</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 5: SCORE ANALYTICS & ASSESSMENT
+             ========================================== -->
+        <div class="glass-container view" id="results-view">
+            <h2 class="results-header-title">Quiz Completed!</h2>
+
+            <div class="analytics-grid">
+                <!-- Radial custom SVG Score Graphic -->
+                <div class="radial-score-container">
+                    <div class="radial-svg-box">
+                        <svg width="180" height="180">
+                            <defs>
+                                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8b5cf6" />
+                                    <stop offset="100%" stop-color="#06b6d4" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="radial-bg-circle" cx="90" cy="90" r="70" />
+                            <circle class="radial-progress-circle" id="radial-progress" cx="90" cy="90" r="70" />
+                        </svg>
+                        <div class="radial-score-text">
+                            <span class="score-num" id="score-text">80%</span>
+                            <span class="score-lbl">Score</span>
+                        </div>
+                    </div>
+                    <div class="radial-score-meta" id="score-fraction">4 of 5 Correct</div>
+                </div>
+
+                <!-- Stats summary columns -->
+                <div class="summary-stats-box">
+                    <!-- Stat Item: Time -->
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-icon purple">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </div>
+                            <span class="stat-label">Elapsed Time</span>
+                        </div>
+                        <span class="stat-val" id="results-time">01:45</span>
+                    </div>
+
+                    <!-- Stat Item: Difficulty -->
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-icon cyan">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                                </svg>
+                            </div>
+                            <span class="stat-label">Difficulty</span>
+                        </div>
+                        <span class="stat-val" id="results-difficulty">Medium</span>
+                    </div>
+
+                    <!-- Stat Item: Topic -->
+                    <div class="stat-row">
+                        <div class="stat-info">
+                            <div class="stat-icon green">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="stat-label">Focus Topic</span>
+                        </div>
+                        <span class="stat-val" id="results-topic" style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">JavaScript</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gemini AI Generated Assessment Board -->
+            <div class="ai-feedback-card">
+                <p class="ai-feedback-text" id="ai-evaluation-text">
+                    Generating customized analysis... Gemini is assessing your comprehension index on JavaScript Advanced Concepts.
+                </p>
+            </div>
+
+            <!-- Footer options -->
+            <div class="results-action-buttons">
+                <button class="btn btn-secondary" id="btn-results-history">View Library</button>
+                <button class="btn btn-primary" id="btn-results-reset">New Quiz</button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 6: QUIZ HISTORY LIBRARY
+             ========================================== -->
+        <div class="glass-container view" id="history-view">
+            <div class="history-heading">
+                <h2>Quiz Library</h2>
+                <button class="btn btn-secondary" id="btn-clear-history">Clear All</button>
+            </div>
+
+            <!-- Empty library state -->
+            <div class="history-empty-state" id="history-empty">
+                <div class="history-empty-icon">📂</div>
+                <p>No completed quizzes found in your library archive.</p>
+                <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-muted);">Generate a new quiz to start tracking your scores!</p>
+            </div>
+
+            <!-- Historical grid of cards -->
+            <div class="history-grid" id="history-list">
+                <!-- Dynamically populated card templates -->
+                <div class="history-card">
+                    <div class="history-info">
+                        <h4 class="history-title">Quantum Physics Introduction</h4>
+                        <div class="history-meta">
+                            <span class="history-meta-item">
+                                📅 2026-05-31
+                            </span>
+                            <span class="history-meta-item">
+                                🧠 Medium
+                            </span>
+                            <span class="history-meta-item">
+                                ⏱️ 02:15
+                            </span>
+                        </div>
+                    </div>
+                    <div class="history-actions">
+                        <span class="history-score-badge high">100%</span>
+                        <button class="btn-icon-only" title="Delete" style="border-color: rgba(239, 68, 68, 0.2); color: var(--color-error);">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons footer -->
+            <div style="margin-top: 2.5rem; display: flex; justify-content: flex-end;">
+                <button class="btn btn-primary" id="btn-history-back">Back to Dashboard</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- App JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
